@@ -1,0 +1,66 @@
+@page "/registration/{Id:int}"
+
+@using EventEase.Models
+@inject EventEase.Services.AttendanceService AttendanceService
+@inject EventEase.Services.SessionStateService SessionState
+
+<h1>Event Registration</h1>
+
+<EditForm Model="registration"
+          OnValidSubmit="HandleValidSubmit">
+
+    <DataAnnotationsValidator />
+
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Name</label>
+
+        <InputText class="form-control"
+                   @bind-Value="registration.Name" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+
+        <InputText class="form-control"
+                   @bind-Value="registration.Email" />
+    </div>
+
+    <button type="submit"
+            class="btn btn-primary">
+        Register
+    </button>
+
+</EditForm>
+
+@if (isRegistered)
+{
+    <div class="alert alert-success mt-3">
+        Registration successful.
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private RegistrationModel registration = new();
+
+    private bool isRegistered = false;
+
+    protected override void OnInitialized()
+    {
+        registration.EventId = Id;
+    }
+
+    private void HandleValidSubmit()
+    {
+        AttendanceService.RegisterAttendance(registration);
+
+        SessionState.CurrentUserName = registration.Name;
+
+        isRegistered = true;
+    }
+}

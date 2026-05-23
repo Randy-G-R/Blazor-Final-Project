@@ -1,0 +1,55 @@
+@page "/attendance"
+
+@using EventEase.Models
+@inject EventEase.Services.AttendanceService AttendanceService
+
+<h1>Attendance Tracker</h1>
+
+@if (!records.Any())
+{
+    <p>No registrations yet.</p>
+}
+else
+{
+    <table class="table">
+
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Event ID</th>
+                <th>Registered At</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var record in records)
+            {
+                <tr @key="record.Email">
+
+                    <td>@record.UserName</td>
+
+                    <td>@record.Email</td>
+
+                    <td>@record.EventId</td>
+
+                    <td>@record.RegisteredAt</td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+}
+
+@code {
+
+    private List<AttendanceRecord> records = new();
+
+    protected override void OnInitialized()
+    {
+        records = AttendanceService.GetAttendance();
+    }
+}
